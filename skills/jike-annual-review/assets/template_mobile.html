@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>即刻年度报告（移动端长图）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #F5F5F7;
+      color: #1D1D1F;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .poster {
+      width: 430px;
+      margin: 0 auto;
+      padding: 28px 18px 34px;
+      background: #F5F5F7;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 22px 20px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.028);
+    }
+    .hero { padding: 28px 22px 24px; position: relative; overflow: hidden; }
+    .hero-glow {
+      position: absolute; top: -90px; right: -90px; width: 260px; height: 260px; border-radius: 999px;
+      background: radial-gradient(circle, rgba(0, 113, 227, 0.11) 0%, rgba(245, 196, 0, 0.10) 45%, rgba(255, 255, 255, 0) 72%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 600; color: #6E6E73; background: #F5F5F7;
+      padding: 6px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .eyebrow-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: #F5C400;
+      box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.22);
+    }
+    h1 {
+      position: relative; z-index: 1; font-size: 40px; line-height: 1.08;
+      font-weight: 700; letter-spacing: -0.035em; color: #1D1D1F;
+    }
+    h1 .year {
+      background: linear-gradient(135deg, #0071E3 0%, #3498FF 60%, #5AC8FA 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-quote {
+      position: relative; z-index: 1; margin-top: 14px; font-size: 14.5px;
+      line-height: 1.62; color: #6E6E73;
+    }
+    .hero-divider { height: 1px; background: #E5E5EA; margin: 18px 0 16px; }
+    .hero-active { display: flex; justify-content: space-between; align-items: baseline; }
+    .hero-active-num {
+      font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums; color: #1D1D1F;
+    }
+    .hero-active-num span { font-size: 20px; font-weight: 600; color: #0071E3; margin-left: 3px; }
+    .hero-active-meta {
+      text-align: right; font-size: 12.5px; color: #86868B; line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .kpi-card { padding: 18px 18px 16px; border-radius: 22px; }
+    .kpi-label { font-size: 13px; font-weight: 500; color: #86868B; }
+    .kpi-value {
+      font-size: 31px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.12;
+      margin-top: 6px; font-variant-numeric: tabular-nums; color: #1D1D1F;
+    }
+    .kpi-value.accent { color: #0071E3; }
+    .kpi-value.compact { font-size: 19px; white-space: nowrap; }
+    .kpi-sub { font-size: 12px; color: #86868B; margin-top: 5px; font-variant-numeric: tabular-nums; }
+    .sec-head { margin-bottom: 14px; }
+    .sec-title { font-size: 19px; font-weight: 700; letter-spacing: -0.025em; color: #1D1D1F; }
+    .sec-sub { font-size: 12.5px; color: #86868B; margin-top: 4px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+    .persona-list { display: flex; flex-direction: column; gap: 14px; }
+    .persona-item { padding-bottom: 14px; border-bottom: 1px solid #F0F0F2; }
+    .persona-item:last-child { padding-bottom: 0; border-bottom: none; }
+    .persona-tag { font-size: 12px; font-weight: 600; color: #0071E3; margin-bottom: 4px; }
+    .persona-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: #1D1D1F; margin-bottom: 5px; }
+    .persona-desc { font-size: 13.5px; line-height: 1.56; color: #6E6E73; }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: #6E6E73; margin-bottom: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 3px; }
+    .monthly-grid {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; align-items: end;
+      height: 164px; padding-top: 12px; padding-bottom: 10px; border-bottom: 1px solid #E5E5EA;
+    }
+    .m-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .m-bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; flex: 1; }
+    .m-bar-p { width: 7px; border-radius: 3px 3px 1px 1px; background: #D2D2D7; }
+    .m-bar-p.peak { background: #1D1D1F; }
+    .m-bar-l { width: 7px; border-radius: 3px 3px 1px 1px; background: rgba(0, 113, 227, 0.35); }
+    .m-bar-l.peak { background: #0071E3; }
+    .m-labels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin-top: 8px; }
+    .m-lbl { text-align: center; font-size: 11px; color: #86868B; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .m-callouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    .m-pill { background: #F5F5F7; border-radius: 14px; padding: 11px 12px; }
+    .m-pill-k { font-size: 11.5px; color: #86868B; }
+    .m-pill-v { font-size: 15px; font-weight: 700; color: #1D1D1F; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .m-pill-v.blue { color: #0071E3; }
+    .hourly-grid { display: grid; gap: 4px; align-items: end; height: 118px; padding-top: 8px; }
+    .h-col { display: flex; align-items: flex-end; height: 100%; }
+    .h-bar { width: 100%; border-radius: 4px 4px 1px 1px; background: #D2D2D7; }
+    .h-bar.morning { background: #5AC8FA; }
+    .h-bar.peak { background: #0071E3; }
+    .h-axis {
+      display: flex; justify-content: space-between; font-size: 11.5px; color: #86868B;
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid #E5E5EA; font-variant-numeric: tabular-nums;
+    }
+    .zero-box {
+      margin-top: 14px; background: #F5F5F7; border-radius: 14px; padding: 12px 14px;
+      font-size: 13px; line-height: 1.52; color: #1D1D1F;
+    }
+    .zero-box strong { color: #0071E3; }
+    .split-bar { height: 11px; border-radius: 999px; overflow: hidden; display: flex; margin-top: 16px; background: #F5F5F7; }
+    .split-labels { display: flex; justify-content: space-between; font-size: 12px; color: #6E6E73; margin-top: 7px; font-variant-numeric: tabular-nums; }
+    .circle-list { display: flex; flex-direction: column; gap: 11px; }
+    .circle-row { display: grid; grid-template-columns: 132px 1fr 34px; align-items: center; gap: 10px; }
+    .circle-name { font-size: 13.5px; font-weight: 500; color: #1D1D1F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .circle-track { height: 8px; border-radius: 999px; background: #F5F5F7; overflow: hidden; }
+    .circle-fill { height: 100%; border-radius: 999px; background: #AEAEB2; }
+    .circle-fill.top { background: #0071E3; }
+    .circle-fill.mid { background: #1D1D1F; }
+    .circle-count { font-size: 13px; font-weight: 600; color: #6E6E73; text-align: right; font-variant-numeric: tabular-nums; }
+    .kw-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kw-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 500; background: #F5F5F7; color: #1D1D1F; font-variant-numeric: tabular-nums;
+    }
+    .kw-pill .cnt { font-size: 11.5px; color: #86868B; }
+    .kw-pill.hero-kw { background: #1D1D1F; color: #FFFFFF; font-weight: 600; padding: 8px 15px; font-size: 14px; }
+    .kw-pill.hero-kw .cnt { color: rgba(255, 255, 255, 0.72); }
+    .kw-pill.blue-kw { background: rgba(0, 113, 227, 0.09); color: #0071E3; font-weight: 600; }
+    .kw-pill.blue-kw .cnt { color: rgba(0, 113, 227, 0.75); }
+    .posts-list { display: flex; flex-direction: column; gap: 12px; }
+    .post-card { background: #F5F5F7; border-radius: 18px; padding: 16px 16px 14px; }
+    .post-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #86868B; font-variant-numeric: tabular-nums; }
+    .post-rank { font-weight: 700; color: #0071E3; }
+    .post-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: #1D1D1F; line-height: 1.38; margin-top: 7px; }
+    .post-excerpt { font-size: 13.5px; line-height: 1.58; color: #6E6E73; margin-top: 6px; }
+    .post-stats {
+      display: flex; gap: 14px; font-size: 12.5px; font-weight: 600; color: #1D1D1F;
+      margin-top: 11px; padding-top: 9px; border-top: 1px solid rgba(0, 0, 0, 0.06); font-variant-numeric: tabular-nums;
+    }
+    .post-stats span { color: #86868B; font-weight: 500; }
+    .tl-list { position: relative; padding-left: 20px; border-left: 2px solid #E5E5EA; display: flex; flex-direction: column; gap: 16px; }
+    .tl-item { position: relative; }
+    .tl-dot {
+      position: absolute; left: -26px; top: 4px; width: 10px; height: 10px; border-radius: 999px;
+      background: #0071E3; box-shadow: 0 0 0 3px #FFFFFF;
+    }
+    .tl-date { font-size: 12px; font-weight: 700; color: #0071E3; font-variant-numeric: tabular-nums; }
+    .tl-title { font-size: 14.5px; font-weight: 700; color: #1D1D1F; margin-top: 2px; letter-spacing: -0.015em; }
+    .tl-desc { font-size: 13px; line-height: 1.54; color: #6E6E73; margin-top: 3px; }
+    .footer { text-align: center; padding: 8px 10px 4px; font-size: 12px; line-height: 1.65; color: #86868B; font-variant-numeric: tabular-nums; }
+    .footer strong { color: #1D1D1F; }
+  </style>
+</head>
+<body>
+  <div class="poster" id="poster"></div>
+  <script>
+    const DATA = /*__JIKE_REPORT_DATA__*/null;
+
+    function el(tag, className, html) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (html !== undefined) node.innerHTML = html;
+      return node;
+    }
+
+    function fmtChars(n) {
+      return n >= 10000 ? (n / 10000).toFixed(1) + "万" : n.toLocaleString();
+    }
+
+    function render(d) {
+      const root = document.getElementById("poster");
+      if (!d) {
+        root.appendChild(el("div", "card", "缺少报告数据，请将 /*__JIKE_REPORT_DATA__*/ 替换为实际 JSON。"));
+        return;
+      }
+
+      const s = d.summary;
+      const name = d.profile?.screenName || "即友";
+      const followers = d.profile?.statsCount?.followedCount;
+      const likedPctText = s.likedShareOfLifetimePct != null ? `占历史总赞 ${s.likedShareOfLifetimePct}%` : `篇均 ${(s.totalLikes / s.totalPosts).toFixed(1)} 赞`;
+
+      // Hero
+      const hero = el("section", "card hero");
+      hero.innerHTML = `
+        <div class="hero-glow"></div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>即刻年度回顾 · ${d.dateRange.start} – ${d.dateRange.latestPost.slice(5).replace("-", ".")}</span>
+        </div>
+        <h1>${name} · 即刻 <span class="year">${d.year}</span></h1>
+        <p class="hero-quote">${d.heroQuote || ""}</p>
+        <div class="hero-divider"></div>
+        <div class="hero-active">
+          <div class="hero-active-num">${s.activeDays}<span>天</span></div>
+          <div class="hero-active-meta">
+            全年活跃 / ${d.dateRange.daysElapsed} 天<br />
+            活跃度 <strong>${s.activePct}%</strong>${followers != null ? ` · 粉丝 ${followers.toLocaleString()}` : ""}
+          </div>
+        </div>
+      `;
+      root.appendChild(hero);
+
+      // KPI 2x2
+      const kpi = el("section", "kpi-grid");
+      kpi.innerHTML = `
+        <div class="card kpi-card"><div class="kpi-label">发布动态</div><div class="kpi-value">${s.totalPosts}</div><div class="kpi-sub">原创 ${s.originalPosts} · 转发 ${s.repostPosts}</div></div>
+        <div class="card kpi-card"><div class="kpi-label">累计字数</div><div class="kpi-value">${fmtChars(s.totalChars)}</div><div class="kpi-sub">篇均 ${Math.round(s.avgChars)} 字</div></div>
+        <div class="card kpi-card"><div class="kpi-label">收获点赞</div><div class="kpi-value accent">${s.totalLikes.toLocaleString()}</div><div class="kpi-sub">${likedPctText}</div></div>
+        <div class="card kpi-card"><div class="kpi-label">最长连更</div><div class="kpi-value">${s.maxStreak} 天</div><div class="kpi-sub">${(s.streakStart || "").slice(5).replace("-", ".")} – ${(s.streakEnd || "").slice(5).replace("-", ".")}</div></div>
+      `;
+      root.appendChild(kpi);
+
+      // Interaction mini strip
+      const mini = el("section", "kpi-grid");
+      mini.innerHTML = `
+        <div class="card kpi-card" style="padding:15px 18px;"><div class="kpi-label">评论 · 分享 · 转发</div><div class="kpi-value compact">${s.totalComments} / ${s.totalShares} / ${s.totalReposts}</div></div>
+        <div class="card kpi-card" style="padding:15px 18px;"><div class="kpi-label">分享配图</div><div class="kpi-value compact" style="font-size:22px;">${s.totalPictures} 张</div></div>
+      `;
+      root.appendChild(mini);
+
+      // Personas
+      if (Array.isArray(d.personas) && d.personas.length) {
+        const pCard = el("section", "card");
+        pCard.innerHTML = `<div class="sec-head"><div class="sec-title">年度画像</div><div class="sec-sub">三个关键词看懂你的 ${d.year}</div></div>`;
+        const pList = el("div", "persona-list");
+        d.personas.forEach((p, idx) => {
+          pList.appendChild(el("div", "persona-item", `
+            <div class="persona-tag">${String(idx + 1).padStart(2, "0")} · ${p.tag}</div>
+            <div class="persona-title">${p.title}</div>
+            <div class="persona-desc">${p.desc}</div>
+          `));
+        });
+        pCard.appendChild(pList);
+        root.appendChild(pCard);
+      }
+
+      // Monthly Chart
+      const maxP = Math.max(...d.monthlyPosts, 1);
+      const maxL = Math.max(...d.monthlyLikes, 1);
+      const peakPIdx = d.monthlyPosts.indexOf(maxP);
+      const peakLIdx = d.monthlyLikes.indexOf(maxL);
+      const likeShare = s.totalLikes > 0 ? Math.round((maxL / s.totalLikes) * 100) : 0;
+
+      const mCard = el("section", "card");
+      mCard.innerHTML = `
+        <div class="sec-head"><div class="sec-title">月度输出与获赞趋势</div><div class="sec-sub">1–12 月双柱对比</div></div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#1D1D1F;"></span>动态数</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#0071E3;"></span>获赞数</span>
+        </div>
+        <div class="monthly-grid">${d.monthlyPosts.map((p, i) => {
+          const l = d.monthlyLikes[i];
+          const pH = p === 0 ? 2 : Math.max(8, Math.round((p / maxP) * 100));
+          const lH = l === 0 ? 2 : Math.max(6, Math.round((l / maxL) * 100));
+          return `<div class="m-col"><div class="m-bars"><div class="m-bar-p ${i === peakPIdx ? "peak" : ""}" style="height:${pH}%;"></div><div class="m-bar-l ${i === peakLIdx ? "peak" : ""}" style="height:${lH}%;"></div></div></div>`;
+        }).join("")}</div>
+        <div class="m-labels">${Array.from({ length: 12 }, (_, i) => `<div class="m-lbl">${i + 1}</div>`).join("")}</div>
+        <div class="m-callouts">
+          <div class="m-pill"><div class="m-pill-k">发文巅峰 · ${peakPIdx + 1} 月</div><div class="m-pill-v">${maxP} 条动态</div></div>
+          <div class="m-pill"><div class="m-pill-k">获赞巅峰 · ${peakLIdx + 1} 月</div><div class="m-pill-v blue">${maxL.toLocaleString()} 赞 (${likeShare}%)</div></div>
+        </div>
+      `;
+      root.appendChild(mCard);
+
+      // Hourly Rhythm
+      const firstActiveHour = d.hourly.findIndex((c) => c > 0);
+      const startH = firstActiveHour === -1 ? 0 : firstActiveHour;
+      const sliceH = d.hourly.slice(startH);
+      const hMax = Math.max(...sliceH, 1);
+      const peakH = d.hourly.indexOf(Math.max(...d.hourly));
+      const zeroMorningEnd = firstActiveHour > 0 ? String(firstActiveHour - 1).padStart(2, "0") : null;
+      const wdPct = s.totalPosts > 0 ? ((s.weekdayPosts / s.totalPosts) * 100).toFixed(1) : "0";
+      const wePct = s.totalPosts > 0 ? ((s.weekendPosts / s.totalPosts) * 100).toFixed(1) : "0";
+
+      const hCard = el("section", "card");
+      hCard.innerHTML = `
+        <div class="sec-head"><div class="sec-title">24 小时发帖节奏</div><div class="sec-sub">峰值出现在 ${String(peakH).padStart(2, "0")}:00（${d.hourly[peakH]} 条）</div></div>
+        <div class="hourly-grid" style="grid-template-columns:repeat(${sliceH.length}, 1fr);">${sliceH.map((c, idx) => {
+          const hr = startH + idx;
+          const pct = c === 0 ? 3 : Math.max(8, Math.round((c / hMax) * 100));
+          const cls = hr === peakH ? "peak" : (hr >= 7 && hr <= 11 ? "morning" : "");
+          return `<div class="h-col"><div class="h-bar ${cls}" style="height:${pct}%;"></div></div>`;
+        }).join("")}</div>
+        <div class="h-axis">
+          <span>${String(startH).padStart(2, "0")}h</span>
+          <span>${String(Math.round(startH + (23 - startH) * 0.5)).padStart(2, "0")}h</span>
+          <span>23h</span>
+        </div>
+        ${zeroMorningEnd ? `<div class="zero-box"><strong>00:00 – ${zeroMorningEnd}:59 全部为 0。</strong> 不熬夜发动态，早起与白天才是主力输出时段。</div>` : ""}
+        <div class="split-bar">
+          <div style="width:${wdPct}%; background:#1D1D1F;"></div>
+          <div style="width:${wePct}%; background:#0071E3;"></div>
+        </div>
+        <div class="split-labels">
+          <span>工作日 ${s.weekdayPosts} 条 (${wdPct}%)</span>
+          <span>周末 ${s.weekendPosts} 条 (${wePct}%)</span>
+        </div>
+      `;
+      root.appendChild(hCard);
+
+      // Top Circles
+      if (Array.isArray(d.topCircles) && d.topCircles.length) {
+        const cMax = d.topCircles[0][1] || 1;
+        const cCard = el("section", "card");
+        cCard.innerHTML = `<div class="sec-head"><div class="sec-title">常驻圈子 Top ${d.topCircles.length}</div><div class="sec-sub">按 ${d.year} 动态数排序</div></div>`;
+        const cList = el("div", "circle-list");
+        d.topCircles.forEach(([cName, cnt], i) => {
+          const pct = Math.round((cnt / cMax) * 100);
+          cList.appendChild(el("div", "circle-row", `
+            <div class="circle-name">${i + 1}. ${cName}</div>
+            <div class="circle-track"><div class="circle-fill ${i < 2 ? "top" : i < 5 ? "mid" : ""}" style="width:${pct}%;"></div></div>
+            <div class="circle-count">${cnt}</div>
+          `));
+        });
+        cCard.appendChild(cList);
+        root.appendChild(cCard);
+      }
+
+      // Keywords
+      if (Array.isArray(d.keywords) && d.keywords.length) {
+        const kCard = el("section", "card");
+        kCard.innerHTML = `<div class="sec-head"><div class="sec-title">${d.year} 年度词频图谱</div><div class="sec-sub">统计自 ${s.originalPosts} 条原创动态 · 按提及条数</div></div>`;
+        const kWrap = el("div", "kw-cloud");
+        d.keywords.forEach(([w, cnt], i) => {
+          const cls = i < 2 ? "hero-kw" : i < 7 ? "blue-kw" : "";
+          kWrap.appendChild(el("div", `kw-pill ${cls}`, `<span>${w}</span><span class="cnt">${cnt}</span>`));
+        });
+        kCard.appendChild(kWrap);
+        root.appendChild(kCard);
+      }
+
+      // Top Posts
+      const topList = d.topPosts || d.topLiked || [];
+      if (topList.length) {
+        const pCard = el("section", "card");
+        pCard.innerHTML = `<div class="sec-head"><div class="sec-title">年度高光时刻 Top ${topList.length}</div><div class="sec-sub">按点赞数排序${d.topCommented ? ` · 最高讨论 ${d.topCommented.comments} 评论` : ""}</div></div>`;
+        const list = el("div", "posts-list");
+        topList.forEach((p, idx) => {
+          list.appendChild(el("div", "post-card", `
+            <div class="post-meta">
+              <span class="post-rank">TOP ${String(idx + 1).padStart(2, "0")}</span>
+              <span>${p.shortDate || p.date} · ${p.topic}</span>
+            </div>
+            <div class="post-title">${p.title || ""}</div>
+            <div class="post-excerpt">${p.excerpt || p.contentPreview || ""}</div>
+            <div class="post-stats">
+              <div><span>赞 </span>${p.likes}</div>
+              <div><span>评 </span>${p.comments}</div>
+              <div><span>转 </span>${p.reposts}</div>
+              <div><span>享 </span>${p.shares}</div>
+            </div>
+          `));
+        });
+        pCard.appendChild(list);
+        root.appendChild(pCard);
+      }
+
+      // Timeline
+      if (Array.isArray(d.timeline) && d.timeline.length) {
+        const tCard = el("section", "card");
+        tCard.innerHTML = `<div class="sec-head"><div class="sec-title">${d.year} 记忆时间线</div><div class="sec-sub">全年关键节点回顾</div></div>`;
+        const list = el("div", "tl-list");
+        d.timeline.forEach((item) => {
+          list.appendChild(el("div", "tl-item", `
+            <span class="tl-dot"></span>
+            <div class="tl-date">${item.date}</div>
+            <div class="tl-title">${item.title}</div>
+            <div class="tl-desc">${item.desc}</div>
+          `));
+        });
+        tCard.appendChild(list);
+        root.appendChild(tCard);
+      }
+
+      // Footer
+      const username = d.profile?.username || "";
+      root.appendChild(el("footer", "footer", `
+        <strong>${name} · 即刻 ${d.year}</strong><br />
+        ${username ? `web.okjike.com/u/${username}<br />` : ""}
+        数据截至 ${d.dateRange.latestPost}（UTC+8）
+      `));
+    }
+
+    render(DATA);
+  </script>
+</body>
+</html>
